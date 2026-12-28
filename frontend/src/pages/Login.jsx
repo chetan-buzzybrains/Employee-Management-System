@@ -1,8 +1,10 @@
 
 import { useState } from 'react';
 import './Login.css';
+import { useNavigate } from 'react-router-dom';
 
 function Login() {
+    const navigate = useNavigate()
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -39,6 +41,8 @@ function Login() {
 
             console.log('Login successful!');
             console.log('Admin:', data.admin);
+
+            navigate('/dashboard')
 
         } catch (error) {
             setError(error.message);

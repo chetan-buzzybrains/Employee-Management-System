@@ -4,7 +4,7 @@ import {prisma} from '../config/db.js'
 
 export const login = async (req , res) => {
     try {
-        const {email , password} = req.body
+        const {email , password} = req.body || {}
         if(!email || !password) {
             return res.status(400).json({
                 success: false,
@@ -38,7 +38,7 @@ export const login = async (req , res) => {
 
         res.cookie("token" , token , {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "PRODUCTION",
+            secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
             maxAge: 24 * 60 * 60 * 1000,
             path: "/",
@@ -62,3 +62,39 @@ export const login = async (req , res) => {
         })
     }
 }
+
+export const getCurrentAdmin = async (req, res) => {
+    try {
+        const admin = await prisma.admin.findUnique({
+            where: {
+                id: req.adminId
+            },
+            select: {
+                id: true,
+                name: true,
+                email: true
+            }
+        });
+
+        if (!admin) {
+            return res.status(401).json({
+                success: false,
+                message: "Admin not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Authenticated successfully",
+            admin
+        });
+
+    } catch (error) {
+        console.error("Get current admin error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Something went wrong"
+        });
+    }
+};

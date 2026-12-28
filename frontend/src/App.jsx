@@ -1,33 +1,42 @@
 
-import { BrowserRouter, Routes, Route, Navigate} from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
 import Login from "./pages/Login";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
 import AddEmployee from "./pages/AddEmployee";
 
+import ProtectedRoute from "./components/protectedRoute.jsx";
+
 function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        {/* Keep your existing login route here */}
+    return (
+        <BrowserRouter>
+            <Routes>
 
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route
-          path="/login"
-          element={<Login />}
-        />
+                {/* Public route */}
+                <Route path="/login" element={<Login />} />
 
-        <Route
-          path="/dashboard"
-          element={<SuperAdminDashboard />}
-        />
+                {/* Protected routes */}
+                <Route element={<ProtectedRoute />}>
+                    <Route
+                        path="/dashboard"
+                        element={<SuperAdminDashboard />}
+                    />
 
-        <Route
-          path="/add-employee"
-          element={<AddEmployee />}
-        />
-      </Routes>
-    </BrowserRouter>
-  );
+                    <Route
+                        path="/add-employee"
+                        element={<AddEmployee />}
+                    />
+                </Route>
+
+                {/* Default route */}
+                <Route
+                    path="/"
+                    element={<Navigate to="/login" replace />}
+                />
+
+            </Routes>
+        </BrowserRouter>
+    );
 }
 
 export default App;

@@ -15,14 +15,28 @@ function AddEmployee() {
   });
 
   const [errors, setErrors] = useState({});
+  // NEW: Track API request status
+const [isSaving, setIsSaving] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
 
+    // CHANGED: Phone can contain only digits and a maximum of 10.
+    const updatedValue =
+      name === "phone"
+        ? value.replace(/\D/g, "").slice(0, 10)
+        : value;
+
     setFormData({
       ...formData,
-      [name]: value
+      [name]: updatedValue
     });
+
+    // CHANGED: Clear the field's old error when the user edits it.
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      [name]: ""
+    }));
   };
 
   const validateForm = () => {
@@ -40,6 +54,7 @@ function AddEmployee() {
       newErrors.employeeCode = "Employee code is required";
     }
 
+    // Existing validation: exactly 10 digits required.
     if (!/^[0-9]{10}$/.test(formData.phone)) {
       newErrors.phone = "Enter a valid 10-digit phone number";
     }
@@ -53,18 +68,48 @@ function AddEmployee() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  // CHANGED: Save employee details in MySQL through backend API
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (!validateForm()) return;
+  if (!validateForm()) return;
 
-    // Connect your backend API here later.
-    console.log("Employee Data:", formData);
+  try {
+    setIsSaving(true);
 
-    alert("Employee form validated successfully!");
+    const response = await fetch(
+      "http://localhost:5000/api/employees/add",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        credentials: "include", // NEW: Send authentication cookie
+        body: JSON.stringify({
+          ...formData,
+          employeeCode: formData.employeeCode.trim().toUpperCase()
+        })
+      }
+    );
 
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to add employee");
+    }
+
+    alert("Employee added successfully!");
+
+    // NEW: Navigate only after backend confirms successful saving
     navigate("/dashboard");
-  };
+
+  } catch (error) {
+    console.error("Add employee error:", error);
+    alert(error.message || "Unable to add employee. Please try again.");
+  } finally {
+    setIsSaving(false);
+  }
+};
 
   return (
     <div className="dashboard-container">
@@ -163,6 +208,8 @@ function AddEmployee() {
                   placeholder="Enter 10-digit phone number"
                   value={formData.phone}
                   onChange={handleChange}
+                  maxLength={10}       // CHANGED: Maximum 10 characters
+                  inputMode="numeric"  // CHANGED: Numeric mobile keyboard
                 />
                 {errors.phone && (
                   <small>{errors.phone}</small>
@@ -199,8 +246,9 @@ function AddEmployee() {
               <button
                 type="submit"
                 className="add-btn"
+                disabled={isSaving} // NEW
               >
-                Save Employee
+                {isSaving ? "Saving..." : "Save Employee"} {/* NEW */}
               </button>
 
             </div>

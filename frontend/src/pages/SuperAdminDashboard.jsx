@@ -1,45 +1,58 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react"; // CHANGED: Added useEffect
 import { useNavigate } from "react-router-dom";
 import "./Dashboard.css";
 
 function SuperAdminDashboard() {
   const navigate = useNavigate();
 
-  // Temporary sample data.
-  // Replace this with your backend API data.
-  const [employees] = useState([
-    {
-      id: 1,
-      name: "Rahul Sharma",
-      code: "EMP001",
-      designation: "Software Developer",
-      email: "rahul@gmail.com",
-      phone: "9876543210"
-    },
-    {
-      id: 2,
-      name: "Priya Patil",
-      code: "EMP002",
-      designation: "HR Manager",
-      email: "priya@gmail.com",
-      phone: "9876543211"
-    },
-    {
-      id: 3,
-      name: "Amit Verma",
-      code: "EMP003",
-      designation: "UI Designer",
-      email: "amit@gmail.com",
-      phone: "9876543212"
-    }
-  ]);
+  // CHANGED: Start with an empty array instead of sample employees
+  const [employees, setEmployees] = useState([]);
 
   const [search, setSearch] = useState("");
 
+  // NEW: Track loading and API errors
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // NEW: Fetch actual employees from backend when Dashboard opens
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(
+          "http://localhost:5000/api/employees",
+          {
+            method: "GET",
+            credentials: "include" // Send admin authentication cookie
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Unable to fetch employees");
+        }
+
+        // Store actual database records in React state
+        setEmployees(data.employees);
+
+      } catch (error) {
+        console.error("Fetch employees error:", error);
+        setError(error.message || "Something went wrong");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEmployees();
+  }, []);
+
+  // CHANGED: Search using actual employeeCode from database
   const filteredEmployees = employees.filter((employee) =>
     employee.name.toLowerCase().includes(search.toLowerCase()) ||
-    employee.code.toLowerCase().includes(search.toLowerCase())
+    (employee.employeeCode || "").toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -90,7 +103,7 @@ function SuperAdminDashboard() {
         <section className="stats-container">
           <div className="stat-card">
             <p>Total Employees</p>
-            <h2>{employees.length}</h2>
+            <h2>{loading ? "..." : employees.length}</h2>
             <span>Registered employees</span>
           </div>
         </section>
@@ -121,40 +134,50 @@ function SuperAdminDashboard() {
             className="search-input"
           />
 
-          {/* Table */}
-          <div className="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Employee Code</th>
-                  <th>Name</th>
-                  <th>Designation</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                </tr>
-              </thead>
+          {/* NEW: Loading and error messages */}
+          {loading && <p>Loading employees...</p>}
 
-              <tbody>
-                {filteredEmployees.length > 0 ? (
-                  filteredEmployees.map((employee) => (
-                    <tr key={employee.id}>
-                      <td>{employee.code}</td>
-                      <td>{employee.name}</td>
-                      <td>{employee.designation}</td>
-                      <td>{employee.email}</td>
-                      <td>{employee.phone}</td>
-                    </tr>
-                  ))
-                ) : (
+          {!loading && error && (
+            <p className="error-message">{error}</p>
+          )}
+
+          {/* Table */}
+          {!loading && !error && (
+            <div className="table-wrapper">
+              <table>
+                <thead>
                   <tr>
-                    <td colSpan="5">
-                      No employees found.
-                    </td>
+                    <th>Employee Code</th>
+                    <th>Name</th>
+                    <th>Designation</th>
+                    <th>Email</th>
+                    <th>Phone</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+
+                <tbody>
+                  {filteredEmployees.length > 0 ? (
+                    filteredEmployees.map((employee) => (
+                      <tr key={employee.id}>
+                        {/* CHANGED: Use actual database field */}
+                        <td>{employee.employeeCode || "N/A"}</td>
+                        <td>{employee.name}</td>
+                        <td>{employee.designation}</td>
+                        <td>{employee.email}</td>
+                        <td>{employee.phone}</td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="5">
+                        No employees found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
 
         </section>
       </main>
