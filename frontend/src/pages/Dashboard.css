@@ -415,3 +415,205 @@ td {
     margin-bottom: 20px;
   }
 }
+
+
+/* =================================
+   FIXED SIDEBAR AND LOGOUT
+================================= */
+
+.dashboard-container {
+    min-height: 100vh;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 250px;
+    height: 100vh;
+    min-height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 1000;
+    padding: 28px 18px 20px;
+}
+
+.sidebar-brand {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.sidebar-nav .nav-item {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+    padding: 14px 16px;
+    border-radius: 9px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.sidebar-nav .nav-item:hover {
+    background: #294078;
+    color: white;
+}
+
+.sidebar-nav .nav-item.active {
+    background: #2864e8;
+    color: white;
+}
+
+.logout-btn {
+    display: block;
+    width: 100%;
+    margin-top: auto;
+    flex-shrink: 0;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 9px;
+    background: #dc3545;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background: #bd2636;
+}
+
+/* =================================
+   MAIN CONTENT ALIGNMENT
+================================= */
+
+.dashboard-main {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 35px;
+}
+
+.dashboard-header,
+.stats-container,
+.employee-section {
+    width: 100%;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* =================================
+   ASSIGN ASSET PAGE
+================================= */
+
+.assign-asset-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.assign-asset-main .dashboard-header {
+    text-align: center;
+    justify-content: center;
+}
+
+.assign-asset-card {
+    width: 100%;
+    max-width: 850px;
+    box-sizing: border-box;
+    margin: 35px auto;
+    padding: 35px;
+    border: 1px solid #e5eaf3;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 5px 20px rgba(35, 53, 95, 0.06);
+    text-align: center;
+}
+
+.assign-asset-card h2 {
+    color: #26375c;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.assign-asset-description {
+    color: #7b879b;
+    margin-bottom: 30px;
+}
+
+.assign-asset-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    text-align: left;
+}
+
+.assign-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.assign-form-group label {
+    color: #344568;
+    font-weight: 600;
+}
+
+.assign-form-group select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    border: 1px solid #d9dfed;
+    border-radius: 8px;
+    background: #fbfcff;
+    font-size: 15px;
+}
+
+.assign-asset-form button {
+    padding: 13px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #526fe5;
+    color: white;
+    font-weight: 600;
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.assign-coming-soon {
+    margin: 0;
+    color: #8994a8;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* =================================
+   RESPONSIVE
+================================= */
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 210px;
+    }
+
+    .dashboard-main {
+        margin-left: 210px;
+        width: calc(100% - 210px);
+        padding: 22px 15px;
+    }
+
+    .assign-asset-card {
+        padding: 22px 16px;
+    }
+}

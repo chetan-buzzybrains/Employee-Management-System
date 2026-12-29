@@ -60,10 +60,12 @@ function SuperAdminDashboard() {
 
       {/* Sidebar */}
       <aside className="sidebar">
-        <h2>EMS</h2>
-        <p className="sidebar-subtitle">Employee Management</p>
+        <div className="sidebar-brand">
+          <h2>EMS</h2>
+          <p className="sidebar-subtitle">Employee Management</p>
+        </div>
 
-        <nav>
+        <nav className="sidebar-nav">
           <button
             className="nav-item active"
             onClick={() => navigate("/dashboard")}
@@ -77,12 +79,32 @@ function SuperAdminDashboard() {
           >
             Add Employee
           </button>
+
+          {/* NEW: Add Asset */}
+          <button
+            className="nav-item"
+            onClick={() => navigate("/assets")}
+          >
+            Add Asset
+          </button>
+
+          {/* NEW: Assign Asset */}
+          <button
+            className="nav-item"
+            onClick={() => navigate("/assign-assets")}
+          >
+            Assign Asset
+          </button>
         </nav>
 
-        <button className="logout-btn">
+        <button
+          className="logout-btn"
+          onClick={() => navigate("/login")}
+        >
           Logout
         </button>
       </aside>
+
 
       {/* Main Content */}
       <main className="dashboard-main">
@@ -122,6 +144,14 @@ function SuperAdminDashboard() {
               onClick={() => navigate("/add-employee")}
             >
               + Add Employee
+            </button>
+
+            {/* NEW: Navigate to Asset Management page */}
+            <button
+              className="nav-item"
+              onClick={() => navigate("/assets")}
+            >
+              Asset Management
             </button>
           </div>
 
