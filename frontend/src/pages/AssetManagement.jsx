@@ -15,6 +15,10 @@ function AssetManagement() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
+    // CHANGED: Search and filter state
+    const [searchTerm, setSearchTerm] = useState("");
+    const [sortOrder, setSortOrder] = useState("newest");
+
     // Fetch all saved assets when the page opens
     useEffect(() => {
         const fetchAssets = async () => {
@@ -85,13 +89,14 @@ function AssetManagement() {
                 throw new Error(data.message || "Unable to add asset");
             }
 
-            // Immediately show the database-confirmed new asset
             setAssets((previousAssets) => [
                 data.asset,
                 ...previousAssets
             ]);
 
             setAssetName("");
+            setSearchTerm(""); // CHANGED: Clear search after adding
+            setSortOrder("newest"); // CHANGED
             setSuccess("Asset added successfully!");
 
         } catch (err) {
@@ -101,10 +106,26 @@ function AssetManagement() {
         }
     };
 
+    // CHANGED: Search and sort assets
+    const filteredAssets = assets
+        .filter((asset) =>
+            asset.name.toLowerCase().includes(searchTerm.trim().toLowerCase())
+        )
+        .sort((a, b) => {
+            if (sortOrder === "oldest") {
+                return new Date(a.createdAt) - new Date(b.createdAt);
+            }
+
+            if (sortOrder === "name") {
+                return a.name.localeCompare(b.name);
+            }
+
+            return new Date(b.createdAt) - new Date(a.createdAt);
+        });
+
     return (
         <div className="asset-page">
 
-            {/* CHANGED: Centered page heading */}
             <div className="asset-header">
                 <div>
                     <h1>Asset Management</h1>
@@ -154,14 +175,52 @@ function AssetManagement() {
                 </form>
             </div>
 
-            {/* Already Added Assets */}
+            {/* CHANGED: Asset list with search and sorting */}
             <div className="asset-list-card">
+
                 <div className="asset-list-header">
-                    <h2>Already Added Assets</h2>
+                    <div>
+                        <h2>Already Added Assets</h2>
+                        <p className="asset-list-subtitle">
+                            Search and organize your company assets
+                        </p>
+                    </div>
 
                     <span className="asset-count">
                         Total: {assets.length}
                     </span>
+                </div>
+
+                {/* CHANGED: Search and sort controls */}
+                <div className="asset-toolbar">
+
+                    <div className="asset-search">
+                        <span className="asset-search-icon">⌕</span>
+
+                        <input
+                            type="text"
+                            placeholder="Search assets by name..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+
+                    <select
+                        className="asset-sort"
+                        value={sortOrder}
+                        onChange={(e) => setSortOrder(e.target.value)}
+                        aria-label="Sort assets"
+                    >
+                        <option value="newest">Newest first</option>
+                        <option value="oldest">Oldest first</option>
+                        <option value="name">Name A–Z</option>
+                    </select>
+
+                </div>
+
+                {/* CHANGED: Display filtered results */}
+                <div className="asset-results-info">
+                    Showing {filteredAssets.length} of {assets.length} assets
                 </div>
 
                 {isLoading ? (
@@ -172,9 +231,13 @@ function AssetManagement() {
                     <p className="asset-empty-message">
                         No assets added yet.
                     </p>
+                ) : filteredAssets.length === 0 ? (
+                    <p className="asset-empty-message">
+                        No assets match "{searchTerm}".
+                    </p>
                 ) : (
                     <div className="asset-list">
-                        {assets.map((asset) => (
+                        {filteredAssets.map((asset) => (
                             <div
                                 className="asset-list-item"
                                 key={asset.id}
@@ -185,6 +248,7 @@ function AssetManagement() {
 
                                 <div className="asset-item-details">
                                     <h3>{asset.name}</h3>
+
                                     <p>
                                         Added on{" "}
                                         {new Date(
@@ -196,6 +260,7 @@ function AssetManagement() {
                         ))}
                     </div>
                 )}
+
             </div>
 
         </div>
