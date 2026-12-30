@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./AssignAsset.css";
 
@@ -8,23 +8,20 @@ const API_URL = "http://localhost:5000/api";
 function AssignAsset() {
     const navigate = useNavigate();
 
-    // CHANGED: Store database records
     const [employees, setEmployees] = useState([]);
     const [assets, setAssets] = useState([]);
     const [assignments, setAssignments] = useState([]);
 
-    // CHANGED: Form values
     const [employeeId, setEmployeeId] = useState("");
     const [assetId, setAssetId] = useState("");
 
-    // CHANGED: Loading and message states
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
-    // CHANGED: Fetch all required database data
-    const fetchData = async () => {
+    // CHANGED: useCallback keeps fetchData stable for useEffect
+    const fetchData = useCallback(async () => {
         try {
             setLoading(true);
             setError("");
@@ -34,17 +31,14 @@ function AssignAsset() {
                     fetch(`${API_URL}/employees`, {
                         credentials: "include"
                     }),
-
                     fetch(`${API_URL}/assets`, {
                         credentials: "include"
                     }),
-
                     fetch(`${API_URL}/assignments`, {
                         credentials: "include"
                     })
                 ]);
 
-            // Check authentication
             if (
                 employeeResponse.status === 401 ||
                 assetResponse.status === 401 ||
@@ -74,10 +68,9 @@ function AssignAsset() {
                 );
             }
 
-            // Store database records
-            setEmployees(employeeData.employees);
-            setAssets(assetData.assets);
-            setAssignments(assignmentData.assignments);
+            setEmployees(employeeData.employees || []);
+            setAssets(assetData.assets || []);
+            setAssignments(assignmentData.assignments || []);
 
         } catch (err) {
             console.error("Fetch assignment data error:", err);
@@ -86,28 +79,26 @@ function AssignAsset() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [navigate]);
 
-    // Fetch data when page opens
     useEffect(() => {
         fetchData();
-    }, []);
+    }, [fetchData]);
 
-    // CHANGED: Filter employees who do not have assets
-    const assignedEmployeeIds = assignments.map(
-        (assignment) => assignment.assignedEmployeeId
-    );
+    // Employees who do not currently have an assigned asset
+    const assignedEmployeeIds = assignments
+        .map((assignment) => assignment.assignedEmployeeId)
+        .filter((id) => id !== null && id !== undefined);
 
     const availableEmployees = employees.filter(
         (employee) => !assignedEmployeeIds.includes(employee.id)
     );
 
-    // CHANGED: Filter assets that are not assigned
+    // Assets that are not currently assigned
     const availableAssets = assets.filter(
-        (asset) => asset.assignedEmployeeId === null
+        (asset) => asset.assignedEmployeeId == null
     );
 
-    // CHANGED: Submit assignment
     const handleAssign = async (e) => {
         e.preventDefault();
 
@@ -126,13 +117,10 @@ function AssignAsset() {
                 `${API_URL}/assignments`,
                 {
                     method: "POST",
-
                     headers: {
                         "Content-Type": "application/json"
                     },
-
                     credentials: "include",
-
                     body: JSON.stringify({
                         employeeId: Number(employeeId),
                         assetId: Number(assetId)
@@ -155,11 +143,9 @@ function AssignAsset() {
 
             setSuccess("Asset assigned successfully!");
 
-            // Clear selected values
             setEmployeeId("");
             setAssetId("");
 
-            // Refresh all records from database
             await fetchData();
 
         } catch (err) {
@@ -173,22 +159,12 @@ function AssignAsset() {
     return (
         <div className="assign-page">
 
-            {/* HEADER */}
+            {/* CHANGED: Centered page heading; sidebar handles navigation */}
             <header className="assign-header">
                 <div>
                     <h1>Assign Asset</h1>
-                    <p>
-                        Allocate company assets to employees
-                    </p>
+                    <p>Allocate company assets to employees</p>
                 </div>
-
-                <button
-                    type="button"
-                    className="back-btn"
-                    onClick={() => navigate("/dashboard")}
-                >
-                    Back to Dashboard
-                </button>
             </header>
 
             {/* ASSIGNMENT FORM */}
@@ -202,9 +178,7 @@ function AssignAsset() {
 
                 <form onSubmit={handleAssign}>
 
-                    {/* EMPLOYEE DROPDOWN */}
                     <div className="assign-form-group">
-
                         <label htmlFor="employee">
                             Select Employee *
                         </label>
@@ -212,9 +186,7 @@ function AssignAsset() {
                         <select
                             id="employee"
                             value={employeeId}
-                            onChange={(e) =>
-                                setEmployeeId(e.target.value)
-                            }
+                            onChange={(e) => setEmployeeId(e.target.value)}
                             disabled={loading || saving}
                             required
                         >
@@ -233,16 +205,11 @@ function AssignAsset() {
                         </select>
 
                         {!loading && availableEmployees.length === 0 && (
-                            <small>
-                                No available employees.
-                            </small>
+                            <small>No available employees.</small>
                         )}
-
                     </div>
 
-                    {/* ASSET DROPDOWN */}
                     <div className="assign-form-group">
-
                         <label htmlFor="asset">
                             Select Asset *
                         </label>
@@ -250,9 +217,7 @@ function AssignAsset() {
                         <select
                             id="asset"
                             value={assetId}
-                            onChange={(e) =>
-                                setAssetId(e.target.value)
-                            }
+                            onChange={(e) => setAssetId(e.target.value)}
                             disabled={loading || saving}
                             required
                         >
@@ -271,27 +236,18 @@ function AssignAsset() {
                         </select>
 
                         {!loading && availableAssets.length === 0 && (
-                            <small>
-                                No available assets.
-                            </small>
+                            <small>No available assets.</small>
                         )}
-
                     </div>
 
-                    {/* ERROR AND SUCCESS */}
                     {error && (
-                        <p className="assign-error">
-                            {error}
-                        </p>
+                        <p className="assign-error">{error}</p>
                     )}
 
                     {success && (
-                        <p className="assign-success">
-                            {success}
-                        </p>
+                        <p className="assign-success">{success}</p>
                     )}
 
-                    {/* SUBMIT */}
                     <button
                         type="submit"
                         className="assign-submit-btn"
@@ -306,7 +262,6 @@ function AssignAsset() {
                     </button>
 
                 </form>
-
             </section>
 
             {/* ASSIGNMENT TABLE */}
@@ -315,10 +270,7 @@ function AssignAsset() {
                 <div className="assignment-list-header">
                     <div>
                         <h2>Employee Asset Assignments</h2>
-
-                        <p>
-                            View which employee has which asset.
-                        </p>
+                        <p>View which employee has which asset.</p>
                     </div>
 
                     <span className="assignment-count">
@@ -327,23 +279,16 @@ function AssignAsset() {
                 </div>
 
                 {loading ? (
-
                     <p className="assignment-empty">
                         Loading assignments...
                     </p>
-
                 ) : assignments.length === 0 ? (
-
                     <p className="assignment-empty">
                         No assets have been assigned yet.
                     </p>
-
                 ) : (
-
                     <div className="assignment-table-wrapper">
-
                         <table className="assignment-table">
-
                             <thead>
                                 <tr>
                                     <th>Employee Code</th>
@@ -355,45 +300,33 @@ function AssignAsset() {
                             </thead>
 
                             <tbody>
-
                                 {assignments.map((assignment) => (
-
                                     <tr key={assignment.id}>
-
                                         <td>
-                                            {assignment.assignedEmployee.employeeCode || "-"}
+                                            {assignment.assignedEmployee?.employeeCode || "-"}
                                         </td>
 
                                         <td>
-                                            {assignment.assignedEmployee.name}
+                                            {assignment.assignedEmployee?.name || "-"}
                                         </td>
 
                                         <td>
-                                            {assignment.assignedEmployee.email}
+                                            {assignment.assignedEmployee?.email || "-"}
                                         </td>
 
-                                        <td>
-                                            {assignment.name}
-                                        </td>
+                                        <td>{assignment.name}</td>
 
                                         <td>
                                             <span className="assigned-badge">
                                                 Assigned
                                             </span>
                                         </td>
-
                                     </tr>
-
                                 ))}
-
                             </tbody>
-
                         </table>
-
                     </div>
-
                 )}
-
             </section>
 
         </div>

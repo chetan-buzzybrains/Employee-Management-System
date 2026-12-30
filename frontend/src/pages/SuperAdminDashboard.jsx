@@ -1,20 +1,19 @@
-import { useState, useEffect } from "react"; // CHANGED: Added useEffect
-import { useNavigate } from "react-router-dom";
+
+import { useState, useEffect } from "react";
 import "./Dashboard.css";
 
 function SuperAdminDashboard() {
-  const navigate = useNavigate();
 
   // CHANGED: Start with an empty array instead of sample employees
   const [employees, setEmployees] = useState([]);
 
   const [search, setSearch] = useState("");
 
-  // NEW: Track loading and API errors
+  // Track loading and API errors
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // NEW: Fetch actual employees from backend when Dashboard opens
+  // Fetch actual employees from backend when Dashboard opens
   useEffect(() => {
     const fetchEmployees = async () => {
       try {
@@ -49,169 +48,116 @@ function SuperAdminDashboard() {
     fetchEmployees();
   }, []);
 
-  // CHANGED: Search using actual employeeCode from database
+  // Search using actual employeeCode from database
   const filteredEmployees = employees.filter((employee) =>
     employee.name.toLowerCase().includes(search.toLowerCase()) ||
     (employee.employeeCode || "").toLowerCase().includes(search.toLowerCase())
   );
 
   return (
-    <div className="dashboard-container">
 
-      {/* Sidebar */}
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <h2>EMS</h2>
-          <p className="sidebar-subtitle">Employee Management</p>
+    // CHANGED: Removed dashboard-container and duplicate sidebar.
+    // Shared sidebar is now rendered through App.jsx MainLayout.
+    <main className="dashboard-main">
+
+      <header className="dashboard-header">
+        <div>
+          <h1>Dashboard</h1>
+          <p>Welcome back, Super Admin!</p>
         </div>
 
-        <nav className="sidebar-nav">
-          <button
-            className="nav-item active"
-            onClick={() => navigate("/dashboard")}
-          >
-            Dashboard
-          </button>
+        <div className="admin-profile">
+          <div className="profile-circle">SA</div>
+          <span>Super Admin</span>
+        </div>
+      </header>
 
-          <button
-            className="nav-item"
-            onClick={() => navigate("/add-employee")}
-          >
-            Add Employee
-          </button>
+      {/* Employee Count */}
+      <section className="stats-container">
+        <div className="stat-card">
+          <p>Total Employees</p>
+          <h2>{loading ? "..." : employees.length}</h2>
+          <span>Registered employees</span>
+        </div>
+      </section>
 
-          {/* NEW: Add Asset */}
-          <button
-            className="nav-item"
-            onClick={() => navigate("/assets")}
-          >
-            Add Asset
-          </button>
+      {/* Employee List */}
+      <section className="employee-section">
 
-          {/* NEW: Assign Asset */}
-          <button
-            className="nav-item"
-            onClick={() => navigate("/assign-assets")}
-          >
-            Assign Asset
-          </button>
-        </nav>
-
-        <button
-          className="logout-btn"
-          onClick={() => navigate("/login")}
-        >
-          Logout
-        </button>
-      </aside>
-
-
-      {/* Main Content */}
-      <main className="dashboard-main">
-
-        <header className="dashboard-header">
+        <div className="employee-heading">
           <div>
-            <h1>Dashboard</h1>
-            <p>Welcome back, Super Admin!</p>
+            <h2>Employee List</h2>
+            <p>Manage all your employees here.</p>
           </div>
 
-          <div className="admin-profile">
-            <div className="profile-circle">SA</div>
-            <span>Super Admin</span>
-          </div>
-        </header>
+          {/* Add Employee button */}
+          <button
+            className="add-btn"
+            onClick={() => window.location.href = "/add-employee"}
+          >
+            + Add Employee
+          </button>
 
-        {/* Employee Count */}
-        <section className="stats-container">
-          <div className="stat-card">
-            <p>Total Employees</p>
-            <h2>{loading ? "..." : employees.length}</h2>
-            <span>Registered employees</span>
-          </div>
-        </section>
+          {/* CHANGED: Asset Management navigation button removed.
+              Asset Management is available in the shared sidebar. */}
+        </div>
 
-        {/* Employee List */}
-        <section className="employee-section">
+        {/* Search */}
+        <input
+          type="text"
+          placeholder="Search by name or employee code..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="search-input"
+        />
 
-          <div className="employee-heading">
-            <div>
-              <h2>Employee List</h2>
-              <p>Manage all your employees here.</p>
-            </div>
+        {/* Loading and error messages */}
+        {loading && <p>Loading employees...</p>}
 
-            <button
-              className="add-btn"
-              onClick={() => navigate("/add-employee")}
-            >
-              + Add Employee
-            </button>
+        {!loading && error && (
+          <p className="error-message">{error}</p>
+        )}
 
-            {/* NEW: Navigate to Asset Management page */}
-            <button
-              className="nav-item"
-              onClick={() => navigate("/assets")}
-            >
-              Asset Management
-            </button>
-          </div>
+        {/* Table */}
+        {!loading && !error && (
+          <div className="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee Code</th>
+                  <th>Name</th>
+                  <th>Designation</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                </tr>
+              </thead>
 
-          {/* Search */}
-          <input
-            type="text"
-            placeholder="Search by name or employee code..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="search-input"
-          />
-
-          {/* NEW: Loading and error messages */}
-          {loading && <p>Loading employees...</p>}
-
-          {!loading && error && (
-            <p className="error-message">{error}</p>
-          )}
-
-          {/* Table */}
-          {!loading && !error && (
-            <div className="table-wrapper">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Employee Code</th>
-                    <th>Name</th>
-                    <th>Designation</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {filteredEmployees.length > 0 ? (
-                    filteredEmployees.map((employee) => (
-                      <tr key={employee.id}>
-                        {/* CHANGED: Use actual database field */}
-                        <td>{employee.employeeCode || "N/A"}</td>
-                        <td>{employee.name}</td>
-                        <td>{employee.designation}</td>
-                        <td>{employee.email}</td>
-                        <td>{employee.phone}</td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan="5">
-                        No employees found.
-                      </td>
+              <tbody>
+                {filteredEmployees.length > 0 ? (
+                  filteredEmployees.map((employee) => (
+                    <tr key={employee.id}>
+                      <td>{employee.employeeCode || "N/A"}</td>
+                      <td>{employee.name}</td>
+                      <td>{employee.designation}</td>
+                      <td>{employee.email}</td>
+                      <td>{employee.phone}</td>
                     </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="5">
+                      No employees found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-        </section>
-      </main>
-    </div>
+      </section>
+
+    </main>
   );
 }
 

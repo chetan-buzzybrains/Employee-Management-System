@@ -1,0 +1,95 @@
+/* CHANGED: Shared sidebar styling */
+
+.app-sidebar {
+    width: 250px;
+    min-width: 250px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 25px 18px;
+    background: #172554;
+    color: white;
+    box-sizing: border-box;
+    z-index: 1000;
+}
+
+.app-sidebar .sidebar-brand {
+    margin-bottom: 40px;
+}
+
+.app-sidebar .sidebar-brand h2 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.app-sidebar .sidebar-brand p {
+    margin-top: 6px;
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+.app-sidebar .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.app-sidebar .nav-item {
+    display: block;
+    width: 100%;
+    padding: 13px 15px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #e2e8f0;
+    text-align: left;
+    text-decoration: none;
+    font-size: 15px;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.app-sidebar .nav-item:hover,
+.app-sidebar .nav-item.active {
+    background: #2563eb;
+    color: white;
+}
+
+.app-sidebar .logout-btn {
+    width: 100%;
+    margin-top: auto;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    background: #dc2626;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.app-sidebar .logout-btn:hover {
+    background: #b91c1c;
+}
+
+/* CHANGED: Reserve space for the fixed sidebar */
+.app-page {
+    min-height: 100vh;
+    margin-left: 250px;
+    padding: 25px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 700px) {
+    .app-sidebar {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .app-page {
+        margin-left: 190px;
+        padding: 15px;
+    }
+}

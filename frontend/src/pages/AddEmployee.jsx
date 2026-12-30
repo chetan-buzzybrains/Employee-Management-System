@@ -1,7 +1,9 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import "./Dashboard.css";
+
+// CHANGED: Use dedicated Add Employee CSS
+import "./AddEmployee.css";
 
 function AddEmployee() {
   const navigate = useNavigate();
@@ -15,13 +17,11 @@ function AddEmployee() {
   });
 
   const [errors, setErrors] = useState({});
-  // NEW: Track API request status
-const [isSaving, setIsSaving] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    // CHANGED: Phone can contain only digits and a maximum of 10.
     const updatedValue =
       name === "phone"
         ? value.replace(/\D/g, "").slice(0, 10)
@@ -32,7 +32,6 @@ const [isSaving, setIsSaving] = useState(false);
       [name]: updatedValue
     });
 
-    // CHANGED: Clear the field's old error when the user edits it.
     setErrors((prevErrors) => ({
       ...prevErrors,
       [name]: ""
@@ -54,7 +53,6 @@ const [isSaving, setIsSaving] = useState(false);
       newErrors.employeeCode = "Employee code is required";
     }
 
-    // Existing validation: exactly 10 digits required.
     if (!/^[0-9]{10}$/.test(formData.phone)) {
       newErrors.phone = "Enter a valid 10-digit phone number";
     }
@@ -68,195 +66,156 @@ const [isSaving, setIsSaving] = useState(false);
     return Object.keys(newErrors).length === 0;
   };
 
-  // CHANGED: Save employee details in MySQL through backend API
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  if (!validateForm()) return;
+    if (!validateForm()) return;
 
-  try {
-    setIsSaving(true);
+    try {
+      setIsSaving(true);
 
-    const response = await fetch(
-      "http://localhost:5000/api/employees/add",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        credentials: "include", // NEW: Send authentication cookie
-        body: JSON.stringify({
-          ...formData,
-          employeeCode: formData.employeeCode.trim().toUpperCase()
-        })
+      const response = await fetch(
+        "http://localhost:5000/api/employees/add",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            ...formData,
+            employeeCode: formData.employeeCode.trim().toUpperCase()
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to add employee");
       }
-    );
 
-    const data = await response.json();
+      alert("Employee added successfully!");
 
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to add employee");
+      navigate("/dashboard");
+
+    } catch (error) {
+      console.error("Add employee error:", error);
+      alert(error.message || "Unable to add employee. Please try again.");
+    } finally {
+      setIsSaving(false);
     }
-
-    alert("Employee added successfully!");
-
-    // NEW: Navigate only after backend confirms successful saving
-    navigate("/dashboard");
-
-  } catch (error) {
-    console.error("Add employee error:", error);
-    alert(error.message || "Unable to add employee. Please try again.");
-  } finally {
-    setIsSaving(false);
-  }
-};
+  };
 
   return (
-    <div className="dashboard-container">
+    // CHANGED: Removed old sidebar and dashboard-container.
+    // The shared sidebar comes from App.jsx.
+    <main className="add-employee-page">
 
-      {/* Sidebar */}
-      <aside className="sidebar">
-        <h2>EMS</h2>
-        <p className="sidebar-subtitle">Employee Management</p>
+      <header className="add-employee-header">
+        <h1>Add Employee</h1>
+        <p>Enter employee details below.</p>
+      </header>
 
-        <nav>
-          <button
-            className="nav-item"
-            onClick={() => navigate("/dashboard")}
-          >
-            Dashboard
-          </button>
+      <section className="employee-form-section">
 
-          <button className="nav-item active">
-            Add Employee
-          </button>
-        </nav>
-      </aside>
+        <div className="employee-form-heading">
+          <h2>Employee Information</h2>
+          <p>Fill in all the required employee details.</p>
+        </div>
 
-      {/* Main Content */}
-      <main className="dashboard-main">
+        <form onSubmit={handleSubmit}>
 
-        <header className="dashboard-header">
-          <div>
-            <h1>Add Employee</h1>
-            <p>Enter employee details below.</p>
-          </div>
-        </header>
+          <div className="employee-form-grid">
 
-        <section className="form-section">
-
-          <div className="form-heading">
-            <h2>Employee Information</h2>
-            <p>Fill in all the required employee details.</p>
-          </div>
-
-          <form onSubmit={handleSubmit}>
-
-            <div className="form-grid">
-
-              {/* Employee Name */}
-              <div className="form-group">
-                <label>Employee Name *</label>
-                <input
-                  type="text"
-                  name="name"
-                  placeholder="Enter employee name"
-                  value={formData.name}
-                  onChange={handleChange}
-                />
-                {errors.name && (
-                  <small>{errors.name}</small>
-                )}
-              </div>
-
-              {/* Designation */}
-              <div className="form-group">
-                <label>Designation *</label>
-                <input
-                  type="text"
-                  name="designation"
-                  placeholder="Enter designation"
-                  value={formData.designation}
-                  onChange={handleChange}
-                />
-                {errors.designation && (
-                  <small>{errors.designation}</small>
-                )}
-              </div>
-
-              {/* Employee Code */}
-              <div className="form-group">
-                <label>Employee Code *</label>
-                <input
-                  type="text"
-                  name="employeeCode"
-                  placeholder="Example: EMP001"
-                  value={formData.employeeCode}
-                  onChange={handleChange}
-                />
-                {errors.employeeCode && (
-                  <small>{errors.employeeCode}</small>
-                )}
-              </div>
-
-              {/* Phone */}
-              <div className="form-group">
-                <label>Phone Number *</label>
-                <input
-                  type="tel"
-                  name="phone"
-                  placeholder="Enter 10-digit phone number"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  maxLength={10}       // CHANGED: Maximum 10 characters
-                  inputMode="numeric"  // CHANGED: Numeric mobile keyboard
-                />
-                {errors.phone && (
-                  <small>{errors.phone}</small>
-                )}
-              </div>
-
-              {/* Email */}
-              <div className="form-group full-width">
-                <label>Email Address *</label>
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="Enter employee email"
-                  value={formData.email}
-                  onChange={handleChange}
-                />
-                {errors.email && (
-                  <small>{errors.email}</small>
-                )}
-              </div>
-
+            <div className="employee-form-group">
+              <label>Employee Name *</label>
+              <input
+                type="text"
+                name="name"
+                placeholder="Enter employee name"
+                value={formData.name}
+                onChange={handleChange}
+              />
+              {errors.name && <small>{errors.name}</small>}
             </div>
 
-            <div className="form-actions">
-
-              <button
-                type="button"
-                className="cancel-btn"
-                onClick={() => navigate("/dashboard")}
-              >
-                Cancel
-              </button>
-
-              <button
-                type="submit"
-                className="add-btn"
-                disabled={isSaving} // NEW
-              >
-                {isSaving ? "Saving..." : "Save Employee"} {/* NEW */}
-              </button>
-
+            <div className="employee-form-group">
+              <label>Designation *</label>
+              <input
+                type="text"
+                name="designation"
+                placeholder="Enter designation"
+                value={formData.designation}
+                onChange={handleChange}
+              />
+              {errors.designation && <small>{errors.designation}</small>}
             </div>
 
-          </form>
-        </section>
-      </main>
-    </div>
+            <div className="employee-form-group">
+              <label>Employee Code *</label>
+              <input
+                type="text"
+                name="employeeCode"
+                placeholder="Example: EMP001"
+                value={formData.employeeCode}
+                onChange={handleChange}
+              />
+              {errors.employeeCode && <small>{errors.employeeCode}</small>}
+            </div>
+
+            <div className="employee-form-group">
+              <label>Phone Number *</label>
+              <input
+                type="tel"
+                name="phone"
+                placeholder="Enter 10-digit phone number"
+                value={formData.phone}
+                onChange={handleChange}
+                maxLength={10}
+                inputMode="numeric"
+              />
+              {errors.phone && <small>{errors.phone}</small>}
+            </div>
+
+            <div className="employee-form-group full-width">
+              <label>Email Address *</label>
+              <input
+                type="email"
+                name="email"
+                placeholder="Enter employee email"
+                value={formData.email}
+                onChange={handleChange}
+              />
+              {errors.email && <small>{errors.email}</small>}
+            </div>
+
+          </div>
+
+          <div className="employee-form-actions">
+
+            <button
+              type="button"
+              className="cancel-btn"
+              onClick={() => navigate("/dashboard")}
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              className="add-btn"
+              disabled={isSaving}
+            >
+              {isSaving ? "Saving..." : "Save Employee"}
+            </button>
+
+          </div>
+
+        </form>
+      </section>
+
+    </main>
   );
 }
 

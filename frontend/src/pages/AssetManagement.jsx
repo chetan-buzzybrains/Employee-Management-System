@@ -24,7 +24,6 @@ function AssetManagement() {
                     credentials: "include"
                 });
 
-                // Session missing, invalid or expired
                 if (response.status === 401) {
                     navigate("/login", { replace: true });
                     return;
@@ -36,7 +35,7 @@ function AssetManagement() {
                     throw new Error(data.message || "Unable to fetch assets");
                 }
 
-                setAssets(data.assets);
+                setAssets(data.assets || []);
 
             } catch (err) {
                 setError(err.message || "Something went wrong");
@@ -105,19 +104,12 @@ function AssetManagement() {
     return (
         <div className="asset-page">
 
+            {/* CHANGED: Centered page heading */}
             <div className="asset-header">
                 <div>
                     <h1>Asset Management</h1>
                     <p>Add and manage company assets</p>
                 </div>
-
-                <button
-                    type="button"
-                    className="asset-back-btn"
-                    onClick={() => navigate("/dashboard")}
-                >
-                    Back to Dashboard
-                </button>
             </div>
 
             {/* Add Asset Form */}
@@ -135,7 +127,11 @@ function AssetManagement() {
                             type="text"
                             placeholder="Enter asset name"
                             value={assetName}
-                            onChange={(e) => setAssetName(e.target.value)}
+                            onChange={(e) => {
+                                setAssetName(e.target.value);
+                                setError("");
+                                setSuccess("");
+                            }}
                             disabled={isSaving}
                         />
                     </div>
