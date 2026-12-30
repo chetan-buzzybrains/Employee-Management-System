@@ -1,24 +1,29 @@
+
 import { NavLink, useNavigate } from "react-router-dom";
 import "./Sidebar.css";
 
 function Sidebar() {
     const navigate = useNavigate();
 
-    // CHANGED: Shared logout navigation
+    // Existing logout navigation preserved.
     const handleLogout = () => {
         navigate("/login", { replace: true });
     };
 
     return (
         <aside className="app-sidebar">
+
             <div className="sidebar-brand">
                 <h2>EMS</h2>
                 <p>Employee Management</p>
             </div>
 
             <nav className="sidebar-nav">
+
+                {/* CHANGED: end prevents Dashboard from matching other routes */}
                 <NavLink
                     to="/dashboard"
+                    end
                     className={({ isActive }) =>
                         `nav-item ${isActive ? "active" : ""}`
                     }
@@ -52,6 +57,7 @@ function Sidebar() {
                 >
                     Assign Asset
                 </NavLink>
+
             </nav>
 
             <button
@@ -60,6 +66,7 @@ function Sidebar() {
             >
                 Logout
             </button>
+
         </aside>
     );
 }

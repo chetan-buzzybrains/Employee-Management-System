@@ -1,19 +1,17 @@
 
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import "./Dashboard.css";
 
 function SuperAdminDashboard() {
+  const navigate = useNavigate();
 
-  // CHANGED: Start with an empty array instead of sample employees
   const [employees, setEmployees] = useState([]);
-
   const [search, setSearch] = useState("");
-
-  // Track loading and API errors
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch actual employees from backend when Dashboard opens
+  // CHANGED: Existing API request and authentication are preserved.
   useEffect(() => {
     const fetchEmployees = async () => {
       try {
@@ -24,7 +22,7 @@ function SuperAdminDashboard() {
           "http://localhost:5000/api/employees",
           {
             method: "GET",
-            credentials: "include" // Send admin authentication cookie
+            credentials: "include"
           }
         );
 
@@ -34,9 +32,7 @@ function SuperAdminDashboard() {
           throw new Error(data.message || "Unable to fetch employees");
         }
 
-        // Store actual database records in React state
-        setEmployees(data.employees);
-
+        setEmployees(data.employees || []);
       } catch (error) {
         console.error("Fetch employees error:", error);
         setError(error.message || "Something went wrong");
@@ -48,87 +44,113 @@ function SuperAdminDashboard() {
     fetchEmployees();
   }, []);
 
-  // Search using actual employeeCode from database
+  // Existing search functionality.
   const filteredEmployees = employees.filter((employee) =>
-    employee.name.toLowerCase().includes(search.toLowerCase()) ||
+    (employee.name || "").toLowerCase().includes(search.toLowerCase()) ||
     (employee.employeeCode || "").toLowerCase().includes(search.toLowerCase())
   );
 
   return (
-
-    // CHANGED: Removed dashboard-container and duplicate sidebar.
-    // Shared sidebar is now rendered through App.jsx MainLayout.
     <main className="dashboard-main">
 
+      {/* CHANGED: Modern dashboard heading */}
       <header className="dashboard-header">
-        <div>
+        <div className="dashboard-heading-text">
+          <span className="dashboard-eyebrow">OVERVIEW</span>
           <h1>Dashboard</h1>
-          <p>Welcome back, Super Admin!</p>
+          <p>Welcome back, Super Admin! Here's what's happening today.</p>
         </div>
 
         <div className="admin-profile">
           <div className="profile-circle">SA</div>
-          <span>Super Admin</span>
+          <div className="admin-profile-details">
+            <strong>Super Admin</strong>
+            <span>Administrator</span>
+          </div>
         </div>
       </header>
 
-      {/* Employee Count */}
+      {/* CHANGED: Employee statistics card */}
       <section className="stats-container">
         <div className="stat-card">
-          <p>Total Employees</p>
-          <h2>{loading ? "..." : employees.length}</h2>
-          <span>Registered employees</span>
+          <div className="stat-card-top">
+            <div>
+              <p className="stat-label">Total Employees</p>
+              <h2>{loading ? "..." : employees.length}</h2>
+              <span className="stat-description">
+                Registered employees
+              </span>
+            </div>
+
+            <div className="stat-icon">
+              <span>♙</span>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Employee List */}
+      {/* Employee list */}
       <section className="employee-section">
 
         <div className="employee-heading">
           <div>
+            <span className="dashboard-eyebrow">TEAM DIRECTORY</span>
             <h2>Employee List</h2>
-            <p>Manage all your employees here.</p>
+            <p>View and search your registered employees.</p>
           </div>
 
-          {/* Add Employee button */}
           <button
             className="add-btn"
-            onClick={() => window.location.href = "/add-employee"}
+            onClick={() => navigate("/add-employee")}
           >
-            + Add Employee
+            <span>+</span> Add Employee
           </button>
-
-          {/* CHANGED: Asset Management navigation button removed.
-              Asset Management is available in the shared sidebar. */}
         </div>
 
-        {/* Search */}
-        <input
-          type="text"
-          placeholder="Search by name or employee code..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="search-input"
-        />
+        {/* CHANGED: Search field with icon */}
+        <div className="dashboard-search-wrapper">
+          <span className="search-icon">⌕</span>
+          <input
+            type="text"
+            placeholder="Search by name or employee code..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="search-input"
+          />
+        </div>
 
-        {/* Loading and error messages */}
-        {loading && <p>Loading employees...</p>}
+        <div className="employee-table-info">
+          <span>
+            {loading
+              ? "Loading employee records..."
+              : `Showing ${filteredEmployees.length} of ${employees.length} employees`}
+          </span>
+        </div>
 
-        {!loading && error && (
-          <p className="error-message">{error}</p>
+        {loading && (
+          <div className="dashboard-message">
+            <div className="loading-spinner"></div>
+            <p>Loading employees...</p>
+          </div>
         )}
 
-        {/* Table */}
+        {!loading && error && (
+          <div className="dashboard-message dashboard-error">
+            <strong>Unable to load employees</strong>
+            <p>{error}</p>
+          </div>
+        )}
+
         {!loading && !error && (
           <div className="table-wrapper">
-            <table>
+            <table className="dashboard-table">
               <thead>
                 <tr>
                   <th>Employee Code</th>
                   <th>Name</th>
                   <th>Designation</th>
-                  <th>Email</th>
-                  <th>Phone</th>
+                  <th>Email Address</th>
+                  <th>Phone Number</th>
                 </tr>
               </thead>
 
@@ -136,17 +158,23 @@ function SuperAdminDashboard() {
                 {filteredEmployees.length > 0 ? (
                   filteredEmployees.map((employee) => (
                     <tr key={employee.id}>
-                      <td>{employee.employeeCode || "N/A"}</td>
-                      <td>{employee.name}</td>
-                      <td>{employee.designation}</td>
+                      <td>
+                        <span className="employee-code">
+                          {employee.employeeCode || "N/A"}
+                        </span>
+                      </td>
+                      <td className="employee-name">{employee.name}</td>
+                      <td>{employee.designation || "N/A"}</td>
                       <td>{employee.email}</td>
-                      <td>{employee.phone}</td>
+                      <td>{employee.phone || "N/A"}</td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="5">
-                      No employees found.
+                    <td colSpan="5" className="empty-table-message">
+                      {search
+                        ? "No employees match your search."
+                        : "No employees have been added yet."}
                     </td>
                   </tr>
                 )}
@@ -154,9 +182,7 @@ function SuperAdminDashboard() {
             </table>
           </div>
         )}
-
       </section>
-
     </main>
   );
 }
