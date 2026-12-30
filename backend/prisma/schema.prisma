@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -22,10 +23,10 @@ model Employee {
   email        String   @unique
   designation  String
   phone        String
-
-  // NEW: Employee code, unique for each employee.
-  // Optional temporarily so existing database records remain valid.
   employeeCode String?  @unique
+
+  // CHANGED: One employee can have maximum one asset
+  asset        Asset?
 
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -34,6 +35,13 @@ model Employee {
 model Asset {
   id        Int      @id @default(autoincrement())
   name      String   @unique
+
+  assignedEmployeeId Int? @unique
+
+  
+assignedEmployee Employee? @relation(fields: [assignedEmployeeId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
